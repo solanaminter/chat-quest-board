@@ -48,9 +48,7 @@ export function startBot(board: Board): tmi.Client | null {
       return;
     }
     if (text === "!leaderboard") {
-      const top = Object.entries(board.state.leaderboard)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
+      const top = board.topChatters()
         .map(([u, n], i) => `${i + 1}. ${u} (${n})`)
         .join(" | ");
       client.say(channel, top ? `Leaderboard: ${top}` : "No chatters yet!");
