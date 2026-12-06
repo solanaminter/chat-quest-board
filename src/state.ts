@@ -44,11 +44,12 @@ export function loadState(): BoardState {
 }
 
 export function saveState(state: BoardState): void {
-  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state));
 }
 
 export class Board {
   state: BoardState;
+  private cachedTopChatters?: [string, number][];
 
   constructor() {
     this.state = loadState();
@@ -68,6 +69,12 @@ export class Board {
 
   activeQuest(): Quest | undefined {
     return this.state.quests.find((q) => q.status === "active");
+  }
+
+  topChatters(): [string, number][] {
+    return this.cachedTopChatters ??= Object.entries(this.state.leaderboard)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
   }
 
   startQuest(type: QuestType, goal: number): Quest {
@@ -97,6 +104,7 @@ export class Board {
 
   reset(): void {
     this.state = defaultState();
+    this.cachedTopChatters = undefined;
     this.log("Board reset");
   }
 
@@ -106,6 +114,7 @@ export class Board {
     const isFirstTime = !this.state.seenChatters.includes(user);
     if (isFirstTime) this.state.seenChatters.push(user);
     this.state.leaderboard[user] = (this.state.leaderboard[user] || 0) + 1;
+    this.cachedTopChatters = undefined;
 
     const quest = this.activeQuest();
     if (!quest) {
@@ -133,7 +142,6 @@ export class Board {
       this.log(
         `Quest completed: ${quest.title} — ${quest.participants.length} players`
       );
-      this.persist();
       return `Quest complete! ${quest.title} finished by ${quest.participants.length} players.`;
     }
     this.persist();

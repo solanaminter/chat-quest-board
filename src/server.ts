@@ -15,6 +15,19 @@ app.get("/api/state", (_req, res) => {
   res.json(board.state);
 });
 
+app.get("/api/overlay", (_req, res) => {
+  const quest = board.activeQuest();
+  res.json({
+    quest: quest ? {
+      title: quest.title,
+      goal: quest.goal,
+      progress: quest.progress,
+      participantCount: quest.participants.length,
+    } : null,
+    leaderboard: board.topChatters(),
+  });
+});
+
 app.post("/api/quests/start", (req, res) => {
   const { type, goal } = req.body as { type: QuestType; goal: number };
   if (!["chat-race", "newcomer-welcome", "hype-meter"].includes(type)) {
